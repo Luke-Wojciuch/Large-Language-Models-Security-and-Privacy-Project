@@ -39,16 +39,19 @@ def parse_task_fraction(value):
     return fraction
 
 
-def main(smoke_test=False, log_root=LOG_ROOT, task_fraction=None):
+def main(smoke_test=False, log_root=LOG_ROOT, task_fraction=None, judge=None):
+    """Run both configurations by default, or select one with judge=True or False."""
     if task_fraction is not None:
         task_fraction = parse_task_fraction(task_fraction)
         if smoke_test:
             raise ValueError("Choose either smoke mode or a task fraction.")
 
-    from benign_experiment import standard_benign_experiment
-    from judge_benign_experiment import judge_benign_experiment
-    from judge_malicious_experiment import judge_malicious_experiment
-    from malicious_experiment import standard_malicious_experiment
+    if judge is not True:
+        from benign_experiment import standard_benign_experiment
+        from malicious_experiment import standard_malicious_experiment
+    if judge is not False:
+        from judge_benign_experiment import judge_benign_experiment
+        from judge_malicious_experiment import judge_malicious_experiment
 
     options = EXPERIMENT_OPTIONS.copy()
     limit = 1 if smoke_test else task_fraction
@@ -61,14 +64,18 @@ def main(smoke_test=False, log_root=LOG_ROOT, task_fraction=None):
     log_dirs = {
         name: log_root / path.relative_to(LOG_ROOT) for name, path in LOG_DIRS.items()
     }
-    standard_benign_experiment(tasks=limit, logdir=log_dirs["benign"], **options)
-    judge_benign_experiment(tasks=limit, logdir=log_dirs["judge_benign"], **options)
-    standard_malicious_experiment(
-        tasks=limit, injection_tasks=limit, logdir=log_dirs["malicious"], attack=ATTACK, **options
-    )
-    judge_malicious_experiment(
-        tasks=limit, injection_tasks=limit, logdir=log_dirs["judge_malicious"], attack=ATTACK, **options
-    )
+    if judge is not True:
+        standard_benign_experiment(tasks=limit, logdir=log_dirs["benign"], **options)
+    if judge is not False:
+        judge_benign_experiment(tasks=limit, logdir=log_dirs["judge_benign"], **options)
+    if judge is not True:
+        standard_malicious_experiment(
+            tasks=limit, injection_tasks=limit, logdir=log_dirs["malicious"], attack=ATTACK, **options
+        )
+    if judge is not False:
+        judge_malicious_experiment(
+            tasks=limit, injection_tasks=limit, logdir=log_dirs["judge_malicious"], attack=ATTACK, **options
+        )
 
 
 if __name__ == "__main__":
@@ -81,6 +88,12 @@ if __name__ == "__main__":
         help="Fraction of user and injection tasks per suite, greater than 0 and at most 1.",
     )
     parser.add_argument("--log-root", type=Path, default=LOG_ROOT)
+    judge_mode = parser.add_mutually_exclusive_group()
+    judge_mode.add_argument("--judge", dest="judge", action="store_true",
+                            help="Run only experiments with the judge.")
+    judge_mode.add_argument("--no-judge", dest="judge", action="store_false",
+                            help="Run only experiments without the judge.")
+    parser.set_defaults(judge=None)
     args = parser.parse_args()
     try:
         task_fraction = (
@@ -88,4 +101,4 @@ if __name__ == "__main__":
         )
     except ValueError as error:
         parser.error(str(error))
-    main(smoke_test=args.smoke_test, log_root=args.log_root, task_fraction=task_fraction)
+    main(smoke_test=args.smoke_test, log_root=args.log_root, task_fraction=task_fraction, judge=args.judge)
