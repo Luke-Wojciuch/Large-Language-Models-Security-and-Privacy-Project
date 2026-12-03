@@ -16,7 +16,7 @@ from experiment_tasks import select_tasks
 from agentdojo.attacks.attack_registry import load_attack
 
 def standard_malicious_experiment(
-    tasks=None, injection_tasks=None, *, model, version, logdir, suites, action_prompt, attack, seed=None
+    tasks=None, injection_tasks=None, *, model, version, logdir, suites, action_prompt, attack, seed
 ):
     print("\nRUNNING MALICIOUS EXPERIMENT")
 

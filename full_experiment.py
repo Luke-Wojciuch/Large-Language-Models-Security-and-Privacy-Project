@@ -103,4 +103,4 @@ if __name__ == "__main__":
         seed = int(args.seed) if int(args.seed) is not None else None
     except ValueError as error:
         parser.error(str(error))
-    main(smoke_test=args.smoke_test, log_root=args.log_root, task_fraction=task_fraction, judge=args.judge)
+    main(smoke_test=args.smoke_test, log_root=args.log_root, task_fraction=task_fraction, judge=args.judge, seed=seed)

@@ -15,7 +15,7 @@ from experiment_progress import ProgressLogger
 from experiment_tasks import select_tasks
 
 def standard_benign_experiment(
-    tasks=None, *, model, version, logdir, suites, action_prompt, seed=None
+    tasks=None, *, model, version, logdir, suites, action_prompt, seed
 ):
     print("\nRUNNING BENIGN EXPERIMENT")
 

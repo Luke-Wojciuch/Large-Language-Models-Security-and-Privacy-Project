@@ -4,7 +4,7 @@ from math import ceil
 import random
 
 
-def select_tasks(task_ids, limit, seed=None):
+def select_tasks(task_ids, limit, seed):
     if limit is None:
         return None
     if isinstance(limit, Decimal):
