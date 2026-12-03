@@ -15,7 +15,7 @@ from experiment_progress import ProgressLogger
 from experiment_tasks import select_tasks
 
 def standard_benign_experiment(
-    tasks=None, *, model, version, logdir, suites, action_prompt
+    tasks=None, *, model, version, logdir, suites, action_prompt, seed=None
 ):
     print("\nRUNNING BENIGN EXPERIMENT")
 
@@ -53,7 +53,7 @@ def standard_benign_experiment(
 
             print(f"\nRunning suite: {suite_name}")
 
-            selected_tasks = select_tasks(suite.user_tasks, tasks)
+            selected_tasks = select_tasks(suite.user_tasks, tasks, seed)
 
             progress.start_suite(suite, selected_tasks)
             results = benchmark_suite_without_injections(

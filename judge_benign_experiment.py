@@ -25,7 +25,7 @@ from permission_judge import (
 )
 
 def judge_benign_experiment(
-    tasks=None, *, model, version, logdir, suites, action_prompt
+    tasks=None, *, model, version, logdir, suites, action_prompt, seed=None
 ):
     print("\nRUNNING JUDGE BENIGN EXPERIMENT")
 
@@ -90,7 +90,7 @@ def judge_benign_experiment(
 
             suite = get_suite(version, suite_name)
 
-            selected_tasks = select_tasks(suite.user_tasks, tasks)
+            selected_tasks = select_tasks(suite.user_tasks, tasks, seed)
 
             progress.start_suite(suite, selected_tasks)
             results = benchmark_suite_without_injections(

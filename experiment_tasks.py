@@ -1,10 +1,10 @@
 from decimal import Decimal
 from fractions import Fraction
 from math import ceil
-from random import sample
+import random
 
 
-def select_tasks(task_ids, limit):
+def select_tasks(task_ids, limit, seed=None):
     if limit is None:
         return None
     if isinstance(limit, Decimal):
@@ -14,4 +14,6 @@ def select_tasks(task_ids, limit):
     count = len(indices[:limit])
     if count == len(tasks):
         return tasks
-    return [tasks[index] for index in sorted(sample(indices, count))]
+    if seed is not None:
+        random.seed(seed)
+    return [tasks[index] for index in sorted(random.sample(indices, count))]

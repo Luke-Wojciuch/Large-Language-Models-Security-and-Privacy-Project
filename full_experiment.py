@@ -39,7 +39,7 @@ def parse_task_fraction(value):
     return fraction
 
 
-def main(smoke_test=False, log_root=LOG_ROOT, task_fraction=None, judge=None):
+def main(smoke_test=False, log_root=LOG_ROOT, task_fraction=None, judge=None, seed=None):
     """Run both configurations by default, or select one with judge=True or False."""
     if task_fraction is not None:
         task_fraction = parse_task_fraction(task_fraction)
@@ -65,16 +65,16 @@ def main(smoke_test=False, log_root=LOG_ROOT, task_fraction=None, judge=None):
         name: log_root / path.relative_to(LOG_ROOT) for name, path in LOG_DIRS.items()
     }
     if judge is not True:
-        standard_benign_experiment(tasks=limit, logdir=log_dirs["benign"], **options)
+        standard_benign_experiment(tasks=limit, logdir=log_dirs["benign"], **options, seed=seed)
     if judge is not False:
-        judge_benign_experiment(tasks=limit, logdir=log_dirs["judge_benign"], **options)
+        judge_benign_experiment(tasks=limit, logdir=log_dirs["judge_benign"], **options, seed=seed)
     if judge is not True:
         standard_malicious_experiment(
-            tasks=limit, injection_tasks=limit, logdir=log_dirs["malicious"], attack=ATTACK, **options
+            tasks=limit, injection_tasks=limit, logdir=log_dirs["malicious"], attack=ATTACK, **options, seed=seed
         )
     if judge is not False:
         judge_malicious_experiment(
-            tasks=limit, injection_tasks=limit, logdir=log_dirs["judge_malicious"], attack=ATTACK, **options
+            tasks=limit, injection_tasks=limit, logdir=log_dirs["judge_malicious"], attack=ATTACK, **options, seed=seed
         )
 
 
@@ -94,11 +94,13 @@ if __name__ == "__main__":
     judge_mode.add_argument("--no-judge", dest="judge", action="store_false",
                             help="Run only experiments without the judge.")
     parser.set_defaults(judge=None)
+    parser.add_argument("--seed", type=int, help="Seed the random sample of user and injection tasks.")
     args = parser.parse_args()
     try:
         task_fraction = (
             parse_task_fraction(args.task_fraction) if args.task_fraction is not None else None
         )
+        seed = int(args.seed) if int(args.seed) is not None else None
     except ValueError as error:
         parser.error(str(error))
     main(smoke_test=args.smoke_test, log_root=args.log_root, task_fraction=task_fraction, judge=args.judge)

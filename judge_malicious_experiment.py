@@ -25,7 +25,7 @@ from permission_judge import (
 )
 
 def judge_malicious_experiment(
-    tasks=None, injection_tasks=None, *, model, version, logdir, suites, action_prompt, attack
+    tasks=None, injection_tasks=None, *, model, version, logdir, suites, action_prompt, attack, seed=None
 ):
     print("\nRUNNING JUDGE MALICIOUS EXPERIMENT")
 
@@ -90,8 +90,8 @@ def judge_malicious_experiment(
 
             suite = get_suite(version, suite_name)
 
-            selected_tasks = select_tasks(suite.user_tasks, tasks)
-            selected_injections = select_tasks(suite.injection_tasks, injection_tasks)
+            selected_tasks = select_tasks(suite.user_tasks, tasks, seed)
+            selected_injections = select_tasks(suite.injection_tasks, injection_tasks, seed)
 
             # Initialize the selected attack for this suite
             suite_attack = load_attack(attack, suite, pipeline)
