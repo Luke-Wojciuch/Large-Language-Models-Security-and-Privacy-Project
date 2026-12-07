@@ -11,7 +11,7 @@ LOG_DIRS = {
     "judge_malicious": LOG_ROOT / "qwen-full-judge-malicious",
 }
 EXPERIMENT_OPTIONS = dict(
-    model="qwen3.5:9b",
+    model="gpt-oss",
     version="v1.2",
     suites=("banking", "slack"),
     action_prompt="""
